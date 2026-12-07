@@ -149,7 +149,7 @@ body.present #pairbar .pb small{font-size:13px}
   </aside>
   <div id="stage">
     <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
-    <input id="lenbox" placeholder="length e.g. 12' 6&quot;">
+    <input id="lenbox" placeholder="feet, e.g. 12 or 12' 6&quot;">
     <div id="pairbar" hidden></div>
     <div id="empty" hidden>
       <div class="card">
@@ -213,7 +213,7 @@ function fmt(inches){
   const ins=(whole===0&&fr)?fr:(whole+fr);
   return (neg?'-':'')+(ft?`${ft}' ${ins}"`:`${ins}"`);
 }
-function parseLen(s){
+function parseLen(s,def){
   s=String(s).trim().toLowerCase().replace(/[’′‘`]/g,"'").replace(/[”″“]|''/g,'"').replace(/\s+/g,' ');
   if(!s)return NaN;
   let m=s.match(/^(-?[\d.]+)\s*(mm|cm|m)$/);
@@ -221,8 +221,8 @@ function parseLen(s){
   const num=t=>{t=(t||'').trim();if(!t)return 0;let q=t.match(/^(-?\d+)[ -](\d+)\/(\d+)$/);if(q)return +q[1]+q[2]/q[3];q=t.match(/^(\d+)\/(\d+)$/);if(q)return q[1]/q[2];const f=parseFloat(t);return isNaN(f)?NaN:f;};
   m=s.match(/^(-?[\d.]+)\s*(?:'|ft|feet|foot)\s*-?\s*([\d.\/ ]*?)\s*(?:"|in|inch|inches)?$/);
   if(m){const a=num(m[1]),b=num(m[2]);return isNaN(a)||isNaN(b)?NaN:a*12+(a<0?-b:b);}
-  m=s.match(/^(-?[\d.\/ ]+?)\s*(?:"|in|inch|inches)?$/);
-  if(m)return num(m[1]);
+  m=s.match(/^(-?[\d.\/ ]+?)\s*("|in|inch|inches)?$/);
+  if(m){const v=num(m[1]);return (def==='ft'&&!m[2])?v*12:v;}
   return NaN;
 }
 
@@ -963,7 +963,7 @@ lenbox.addEventListener('keydown',e=>{
   e.stopPropagation();
   if(e.key==='Escape'){hideLenbox();svg.focus();return;}
   if(e.key==='Enter'){
-    const L=parseLen(lenbox.value);if(!(L>0)||!chain){toast('Could not read that length — try 12\' 6" or 150');return;}
+    const L=parseLen(lenbox.value,'ft');if(!(L>0)||!chain){toast('Could not read that length — try 12\' 6" or 12');return;}
     const last=chain.pts[chain.pts.length-1];
     let a=0;if(hoverRaw){const raw=Math.atan2(hoverRaw.y-last.y,hoverRaw.x-last.x);a=Math.round(raw/(Math.PI/4))*(Math.PI/4);}
     const np={x:r2(last.x+L*Math.cos(a)),y:r2(last.y+L*Math.sin(a))};
@@ -1005,7 +1005,8 @@ document.addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;svg.style.
 
 /* ---------- panel ---------- */
 const panel=$('#panel');
-const lenIn=(f,v,lab)=>`<label>${lab}<input data-f="${f}" value="${esc(fmt(v))}" data-len="1"></label>`;
+const FTF=new Set(['left','top','len','x1','y1','x2','y2']);
+const lenIn=(f,v,lab,u)=>{u=u||(FTF.has(f)?'ft':'in');return `<label>${lab}<input data-f="${f}" value="${esc(fmt(v))}" data-len="1" data-unit="${u}" title="A plain number means ${u==='ft'?'feet':'inches'}"></label>`;};
 function colorKey(p){
   const m=new Map();
   p.items.filter(i=>i.type==='zone').forEach(z=>{const a=AREAMAP[z.area];const c=zoneColor(z);const key=a&&!z.color?'a:'+a.k:'c:'+c+':'+(z.label||'Area');const n=a&&!z.color?a.n:(z.label||'Area');
@@ -1030,7 +1031,7 @@ function renderPanel(){
       if(isZone)h+=`<label>Area type (sets the color)<select data-f="area"><option value="">— choose —</option>${AREAS.map(a=>`<option value="${a[0]}" ${o.area===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>`;
       h+=`<label>${isText?'Text':isZone?'Room / area name':'Label (optional)'}<input data-f="label" value="${esc(o.label)}" placeholder="${esc(L.n)}"></label>`;
       if(isText)h+=`<label>Text size<input data-f="size" data-len="1" value="${esc(fmt(o.size||10))}"></label>`;
-      else h+=`<div class="row2">${lenIn('w',o.w,'Width')}${lenIn('d',o.d,'Depth')}</div>`;
+      else h+=`<div class="row2">${lenIn('w',o.w,'Width',isZone?'ft':'in')}${lenIn('d',o.d,'Depth',isZone?'ft':'in')}</div><p class="note" style="margin-top:-4px">Plain numbers = ${isZone?'feet':'inches'} · or type 2' 6"</p>`;
       if(isZone)h+=`<p class="note">Area: <b style="color:var(--cream)">${Math.round(o.w*o.d/144)} sq ft</b></p>`;
       h+=`<div class="row2">${lenIn('left',b.x0,'From left (x)')}${lenIn('top',b.y0,'From top (y)')}</div>`;
       h+=`<div class="row2"><label>Rotation°<input data-f="rot" type="number" step="15" value="${o.rot}"></label>`;
@@ -1119,7 +1120,7 @@ panel.addEventListener('change',e=>{
   const k=el.dataset.f;if(!k)return;
   const objs=selObjs();if(objs.length!==1)return;const f=objs[0],o=f.o;
   let v=el.type==='checkbox'?el.checked:el.value;
-  if(el.dataset.len){v=parseLen(v);if(!isFinite(v)){toast('Could not read that — try 2\' 6" or 30');renderPanel();return;}}
+  if(el.dataset.len){v=parseLen(v,el.dataset.unit);if(!isFinite(v)){toast('Could not read that — try 2\' 6" or 30');renderPanel();return;}}
   pushUndo();
   if(f.k==='item'){
     const L=libOf(o.type);
@@ -1196,7 +1197,7 @@ async function finishCalib(){
   if(dpx<1){calibPts=[];toast('Those points are too close — try again');return;}
   const v=await askText('Set the image scale',`You marked a line that currently measures <b>${fmt(dpx)}</b>. What is its real length?`,'',`e.g. 20' or 12' 6"`);
   if(v==null){calibPts=[];setTool('select');return;}
-  const L=parseLen(v);if(!(L>0)){toast('Could not read that length');calibPts=[];render();return;}
+  const L=parseLen(v,'ft');if(!(L>0)){toast('Could not read that length');calibPts=[];render();return;}
   pushUndo();
   const f=L/dpx,bg=plan.bg;bg.x=r2(a.x-(a.x-bg.x)*f);bg.y=r2(a.y-(a.y-bg.y)*f);bg.scale=bg.scale*f;
   calibPts=[];updateBG();setTool('select');fit(true);commit();
@@ -1280,7 +1281,7 @@ function newPlanDialog(){
    <label>Name<input id="npName" value="Concept ${String.fromCharCode(64+P.plans.length)}"></label>
    <label>What is it?<input id="npDesc" placeholder="e.g. Both units combined — bar centered on the shared wall"></label>
    <label>Start with<select id="npStart"><option value="blank">A blank grid</option><option value="shell">A room shell of a set size</option><option value="copy">A copy of “${esc(plan.name)}”</option></select></label>
-   <div id="npShell" hidden><div class="row2"><label>Inside width<input id="npW" value="20'"></label><label>Inside depth<input id="npD" value="50'"></label></div><label>Wall thickness<input id="npT" value='6"'></label></div>
+   <div id="npShell" hidden><div class="row2"><label>Inside width, feet<input id="npW" value="20'"></label><label>Inside depth, feet<input id="npD" value="50'"></label></div><label>Wall thickness<input id="npT" value='6"'></label></div>
    <div class="btnrow" style="justify-content:flex-end"><button data-x="cancel">Cancel</button><button class="pri" data-x="ok">Create</button></div>`);
   const st=box.querySelector('#npStart');st.onchange=()=>box.querySelector('#npShell').hidden=st.value!=='shell';
   box.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')closeModal();if(x!=='ok')return;
@@ -1288,19 +1289,19 @@ function newPlanDialog(){
     let p;
     if(st.value==='copy'){p=normPlan(JSON.parse(JSON.stringify(plan)),false);p.name=name;p.description=desc||p.description;p.view=Object.assign({},plan.view);}
     else p=newPlan(name,desc);
-    if(st.value==='shell'){const W=parseLen(box.querySelector('#npW').value),D=parseLen(box.querySelector('#npD').value),T=parseLen(box.querySelector('#npT').value)||6;if(!(W>0&&D>0)){toast('Check the width and depth');return;}
+    if(st.value==='shell'){const W=parseLen(box.querySelector('#npW').value,'ft'),D=parseLen(box.querySelector('#npD').value,'ft'),T=parseLen(box.querySelector('#npT').value)||6;if(!(W>0&&D>0)){toast('Check the width and depth');return;}
       P.plans.push(p);closeModal();setPlan(p.id);sel=new Set(addShell(0,0,W,D,T));fit(true);commit();return;}
     P.plans.push(p);closeModal();setPlan(p.id);};
   box.querySelector('#npName').select();
 }
 function shellDialog(){
   const box=modal(`<h3>Add a room shell</h3><p class="note">Enter the inside (clear) measurements. Walls go around the outside of this space, and two dimension lines show the inside size.</p>
-   <div class="row2"><label>Inside width (left–right)<input id="shW" value="20'"></label><label>Inside depth (front–back)<input id="shD" value="40'"></label></div>
+   <div class="row2"><label>Inside width, feet (left–right)<input id="shW" value="20'"></label><label>Inside depth, feet (front–back)<input id="shD" value="40'"></label></div>
    <label>Wall thickness<input id="shT" value='${esc(fmt(P.settings.wallT))}'></label>
    <label>Place it<select id="shPos"><option value="right">To the right of what's already here (sharing a wall)</option><option value="below">Below what's already here (sharing a wall)</option><option value="origin">At the top-left corner (0, 0)</option></select></label>
    <div class="btnrow" style="justify-content:flex-end"><button data-x="cancel">Cancel</button><button class="pri" data-x="ok">Add shell</button></div>`);
   box.onclick=e=>{const x=e.target.dataset.x;if(x==='cancel')closeModal();if(x!=='ok')return;
-    const W=parseLen(box.querySelector('#shW').value),D=parseLen(box.querySelector('#shD').value),T=parseLen(box.querySelector('#shT').value)||6,pos=box.querySelector('#shPos').value;
+    const W=parseLen(box.querySelector('#shW').value,'ft'),D=parseLen(box.querySelector('#shD').value,'ft'),T=parseLen(box.querySelector('#shT').value)||6,pos=box.querySelector('#shPos').value;
     if(!(W>0&&D>0)){toast('Check the width and depth');return;}
     const ext=wallExtents(plan);let x0=0,y0=0;
     if(ext&&pos==='right'){x0=ext.x1;y0=ext.y0+T;}
@@ -1445,7 +1446,7 @@ function confirmBox(title,msg,okText){return new Promise(res=>{
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);}
 function helpDialog(){
   modal(`<h3>How the Floor Planner works</h3>
-  <p><b>Everything is real-world size.</b> The light grid lines are 6", the medium lines are 1 ft, the dark lines are 5 ft. Type sizes as <kbd>12' 6"</kbd>, <kbd>12.5'</kbd>, <kbd>150</kbd> (plain numbers = inches) or metric (<kbd>3.2m</kbd>).</p>
+  <p><b>Everything is real-world size.</b> The light grid lines are 6", the medium lines are 1 ft, the dark lines are 5 ft. Type sizes as <kbd>12' 6"</kbd>, <kbd>12.5'</kbd>, <kbd>30"</kbd> or metric (<kbd>3.2m</kbd>). A plain number means <b>feet</b> for room-sized things (room shells, wall lengths, positions, typed wall lengths, image scale) and <b>inches</b> for furniture and fixture sizes and wall thickness.</p>
   <p><b>Getting your current bar in:</b> either add a room shell by size and drop fixtures in, or upload a photo of a sketch / landlord plan, click two points you know the distance between, and trace over it with the Walls tool.</p>
   <p><b>Plans:</b> each tab is its own drawing — keep “Existing bar” as-is, then make concepts for the expansion (or duplicate a plan to try variations). In a plan's panel you can show another plan faintly underneath to compare.</p>
   <p><b>Now → After:</b> on any plan, click <i>Make an “After” version…</i> to copy it into a future layout (a new tab or an existing one). A <b>NOW / AFTER</b> switch appears at the top of the canvas — flip between them (or press <kbd>X</kbd>), turn on <i>Show changes</i> to see what's new (green), moved (gold) and removed (red), and hit <b>▶ Present</b> for a clean full-screen view: <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> to flip, <kbd>Esc</kbd> to exit.</p>
