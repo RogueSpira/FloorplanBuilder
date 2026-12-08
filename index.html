@@ -238,17 +238,18 @@ const LIB=[
  {cat:'Structure',items:[I('door','Door',36,6,'door','struct',{wallSnap:1}),I('door2','Double door',72,6,'door2','struct',{wallSnap:1}),I('opening','Open doorway',36,6,'opening','struct',{wallSnap:1}),I('window','Window',48,6,'window','struct',{wallSnap:1}),I('column','Column / post',12,12,'column','struct',{col:'fixed'}),I('halfwall','Half wall / planter',48,6,'box','struct',{col:'fixed'}),I('stairs','Step / ramp',48,36,'stairs','struct')]},
  {cat:'Zones & notes',items:[I('zone','Room / area (color-coded)',120,96,'zone','zone'),I('text','Text note',60,14,'text','mark'),I('ada','ADA 60" turn circle',60,60,'ada','mark',{keep:1}),I('rug','Rug',96,60,'rug','decor')]},
  {cat:'Games',items:[I('pool7','Pool table 7 ft (bar box)',88,49,'pool','game',{play:[78,39],cue:58}),I('pool8','Pool table 8 ft',99,55,'pool','game',{play:[88,44],cue:58}),I('pool9','Pool table 9 ft (tournament)',111,61,'pool','game',{play:[100,50],cue:58})]},
+ {cat:'Stage',items:[I('stage','Stage / platform',120,96,'stage','decor'),I('cornerstage','Corner stage (angled front)',96,96,'cornerstage','decor',{cut:48}),I('stageround','Corner stage (quarter round)',0,0,'arc','decor',{curve:1,pie:1,radius:96,sweep:90,counter:96,rot:45})]},
  {cat:'Seating',items:[I('stool','Bar stool',16,16,'stool','seat',{seats:1,keep:1}),I('chair','Chair',18,20,'chair','seat',{seats:1}),I('lounge','Lounge chair',32,32,'lounge','seat',{seats:1}),I('loveseat','Loveseat',60,34,'couch','seat',{seats:2}),I('couch','Couch',84,36,'couch','seat',{seats:3}),I('booth','Booth bench',48,24,'booth','seat',{seats:2}),I('bench','Bench',48,16,'bench','seat',{seats:2}),I('beanbag','Floor cushion',32,32,'round','seat',{seats:1,keep:1}),I('ottoman','Ottoman',18,18,'box','seat',{seats:0})]},
  {cat:'Tables',items:[I('rt24','Round table 24"',24,24,'round','table',{keep:1}),I('rt30','Round table 30"',30,30,'round','table',{keep:1}),I('rt36','Round table 36"',36,36,'round','table',{keep:1}),I('high','High-top 30"',30,30,'round','table',{keep:1}),I('t2','2-top table',24,30,'box','table'),I('t4','4-top table',36,36,'box','table'),I('t6','Long table',72,30,'box','table'),I('coffee','Coffee table',48,24,'box','table'),I('communal','Communal table',96,36,'box','table'),I('rail','Drink rail / ledge',72,12,'box','table')]},
  {cat:'Bar & service',items:[I('bar','Bar counter',96,24,'counter','bar'),I('curvebar','Curved bar (arc)',0,0,'arc','bar',{curve:1,radius:120,sweep:90,counter:24}),I('roundbar','Half-round bar',0,0,'arc','bar',{curve:1,radius:72,sweep:180,counter:24}),I('backbar','Back bar',96,24,'counter','bar'),I('taps','Tap tower',24,10,'taps','bar',{taps:4}),I('kavastation','Kava mixing station',48,24,'kava','bar'),I('kavamachine','Kava batch machine',24,24,'kava','bar'),I('coffeestation','Coffee station',48,24,'machine','bar'),I('espresso','Espresso machine',30,24,'machine','bar'),I('pos','POS / register',18,14,'labelbox','bar',{mark:'POS'}),I('display','Display case',48,30,'display','bar'),I('pickup','Pickup counter',48,18,'counter','bar')]},
  {cat:'Plumbing & restroom',items:[I('handsink','Hand sink',17,15,'sink','plumb',{bowls:1}),I('barsink','Bar sink',24,20,'sink','plumb',{bowls:1}),I('sink3','3-compartment sink',72,24,'sink','plumb',{bowls:3}),I('mopsink','Mop sink',24,24,'sink','plumb',{bowls:1}),I('dishwasher','Dishwasher',24,24,'labelbox','plumb',{mark:'DW'}),I('icemachine','Ice machine',30,30,'labelbox','plumb',{mark:'ICE'}),I('toilet','Toilet',20,28,'toilet','plumb'),I('urinal','Urinal',18,14,'urinal','plumb'),I('vanity','Restroom sink',24,20,'sink','plumb',{bowls:1}),I('waterheater','Water heater',24,24,'labelround','plumb',{mark:'WH',keep:1}),I('drain','Floor drain',8,8,'marker','plumb',{mark:'D',keep:1}),I('waterline','Water line',8,8,'marker','plumb',{mark:'W',keep:1,col:null})]},
- {cat:'Equipment & storage',items:[I('fridge','Reach-in fridge',28,32,'labelbox','equip',{mark:'REF'}),I('ucfridge','Under-counter fridge',48,30,'labelbox','equip',{mark:'UC REF'}),I('freezer','Chest freezer',40,28,'labelbox','equip',{mark:'FRZ'}),I('shelf','Shelving',48,18,'shelf','equip'),I('cabinet','Cabinet',36,24,'box','equip'),I('trash','Trash can',20,20,'trash','equip',{keep:1}),I('recycle','Recycling bin',20,20,'trash','equip',{keep:1,mark:'R'}),I('panel','Electrical panel',24,6,'labelbox','equip',{mark:'PANEL'}),I('outlet','Outlet',6,6,'marker','mark',{mark:'E',keep:1}),I('tv','TV / screen',55,4,'tv','equip',{col:null}),I('speaker','Speaker',10,10,'box','equip',{col:null}),I('stage','Stage / platform',120,96,'stage','decor'),I('plant','Plant',18,18,'plant','decor',{keep:1}),I('custom','Custom box',36,36,'box','equip')]}
+ {cat:'Equipment & storage',items:[I('fridge','Reach-in fridge',28,32,'labelbox','equip',{mark:'REF'}),I('ucfridge','Under-counter fridge',48,30,'labelbox','equip',{mark:'UC REF'}),I('freezer','Chest freezer',40,28,'labelbox','equip',{mark:'FRZ'}),I('shelf','Shelving',48,18,'shelf','equip'),I('cabinet','Cabinet',36,24,'box','equip'),I('trash','Trash can',20,20,'trash','equip',{keep:1}),I('recycle','Recycling bin',20,20,'trash','equip',{keep:1,mark:'R'}),I('panel','Electrical panel',24,6,'labelbox','equip',{mark:'PANEL'}),I('outlet','Outlet',6,6,'marker','mark',{mark:'E',keep:1}),I('tv','TV / screen',55,4,'tv','equip',{col:null}),I('speaker','Speaker',10,10,'box','equip',{col:null}),I('plant','Plant',18,18,'plant','decor',{keep:1}),I('custom','Custom box',36,36,'box','equip')]}
 ];
 const LIBMAP={};
 LIB.forEach(c=>c.items.forEach(x=>{x.cat=c.cat;if(x.col===undefined)x.col=CLS[x.cls].col;LIBMAP[x.t]=x;}));
 const libOf=t=>LIBMAP[t]||LIBMAP.custom;
 function curveGeom(it){
-  const R=Math.max(6,it.radius||96),ri=Math.max(0,R-(it.counter||24)),sw=clamp(it.sweep||90,10,350)*D2R,a0=Math.PI/2-sw/2,a1=Math.PI/2+sw/2;
+  const R=Math.max(6,it.radius||96),ri=(it.type&&libOf(it.type).pie)?0:Math.max(0,R-(it.counter||24)),sw=clamp(it.sweep||90,10,350)*D2R,a0=Math.PI/2-sw/2,a1=Math.PI/2+sw/2;
   const xs=[],ys=[],add=(r,a)=>{xs.push(r*Math.cos(a));ys.push(r*Math.sin(a));};
   for(const r of [R,ri]){add(r,a0);add(r,a1);for(let k=-4;k<=8;k++){const a=k*Math.PI/2;if(a>a0&&a<a1)add(r,a);}}
   const bx0=Math.min(...xs),bx1=Math.max(...xs),by0=Math.min(...ys),by1=Math.max(...ys);
@@ -271,9 +272,16 @@ function collide(a,b){
   if(!ca&&!cb)return true;
   return shapeSamples(a).some(p=>inShape(b,p))||shapeSamples(b).some(p=>inShape(a,p));
 }
+function curveOutlinePts(it){const g=curveGeom(it),out=[],c=Math.cos(it.rot*D2R),sn=Math.sin(it.rot*D2R);
+  const add=(lx,ly)=>out.push({x:it.x+lx*c-ly*sn,y:it.y+lx*sn+ly*c});
+  const C={x:-g.ox,y:-g.oy};
+  for(const r of (g.ri>0.5?[g.R,g.ri]:[g.R])){const angs=[g.a0,g.a1];for(let k=-8;k<=8;k++){const wa=k*Math.PI/2-it.rot*D2R;if(wa>g.a0&&wa<g.a1)angs.push(wa);}angs.forEach(a=>add(C.x+r*Math.cos(a),C.y+r*Math.sin(a)));}
+  if(g.ri<=0.5)add(C.x,C.y);
+  return out;}
 function curveFit(it){const g=curveGeom(it);it.w=r2(g.bx1-g.bx0);it.d=r2(Math.max(.5,g.by1-g.by0));return g;}
 function curveCenterWorld(it){const g=curveGeom(it),c=Math.cos(it.rot*D2R),sn=Math.sin(it.rot*D2R);return {x:it.x+(-g.ox)*c-(-g.oy)*sn,y:it.y+(-g.ox)*sn+(-g.oy)*c};}
 function curveRefit(it,keep){const g=curveFit(it),c=Math.cos(it.rot*D2R),sn=Math.sin(it.rot*D2R);it.x=r2(keep.x-((-g.ox)*c-(-g.oy)*sn));it.y=r2(keep.y-((-g.ox)*sn+(-g.oy)*c));}
+function stageArea(it){const L=libOf(it.type);if(L.pie){const g=curveGeom(it);return g.R*g.R*g.sw/2/144;}if(it.type==='cornerstage'){const c=clamp(it.cut||0,0,Math.min(it.w,it.d));return (it.w*it.d-c*c/2)/144;}if(it.type==='stage')return it.w*it.d/144;return 0;}
 function curveInfo(it){const g=curveGeom(it);return {outer:g.R*g.sw,inner:g.ri*g.sw,span:2*g.R*Math.sin(Math.min(g.sw,Math.PI*2-1e-9)/2),bulge:g.R*(1-Math.cos(g.sw/2)),stools:Math.floor(g.R*g.sw/24)};}
 const NONAME=new Set(['seat','table','struct','zone','mark','decor']);
 const AREAS=[['lounge','Lounge / seating','#F27A1A'],['bar','Bar / service','#2F8F4E'],['games','Games','#9A5CFF'],['stage','Stage / events','#FB1EC2'],['boh','Back of house / prep','#6F7F88'],['storage','Storage','#8B5E34'],['restroom','Restroom','#2F86C8'],['entry','Entry / walkway','#D99A00'],['office','Office','#2AA5B0'],['other','Other','#3E8E41']];
@@ -301,6 +309,8 @@ function newItem(t){
   if(L.taps!=null)it.taps=L.taps;
   if(L.bowls!=null)it.bowls=L.bowls;
   if(L.cue)it.cueLen=L.cue;
+  if(L.rot)it.rot=L.rot;
+  if(L.cut!=null)it.cut=L.cut;
   if(L.curve){it.radius=L.radius;it.sweep=L.sweep;it.counter=L.counter;curveFit(it);}
   if(t==='zone')it.area='';
   if(t==='text'){it.size=10;textDims(it);}
@@ -316,6 +326,7 @@ function normPlan(p,keepIds){
     if(keepIds&&o.id)it.id=o.id;
     Object.assign(it,{label:o.label!=null?String(o.label):(known?it.label:String(o.type||'')),x:+o.x||0,y:+o.y||0,w:+o.w||it.w,d:+o.d||it.d,rot:norm(+o.rot||0),flip:!!o.flip,seats:o.seats!=null?+o.seats:it.seats,color:o.color||'',notes:o.notes||'',locked:!!o.locked});
     if(L_curve(it)){if(o.radius)it.radius=+o.radius;if(o.sweep)it.sweep=+o.sweep;if(o.counter)it.counter=+o.counter;curveFit(it);}
+    if(o.cut!=null)it.cut=+o.cut;
     if(o.cueLen!=null)it.cueLen=+o.cueLen;if(o.area)it.area=String(o.area);if(keepIds&&o.src)it.src=o.src;
     if(o.taps!=null)it.taps=+o.taps;if(o.bowls!=null)it.bowls=+o.bowls;if(o.size!=null)it.size=+o.size;
     if(it.type==='text')textDims(it);
@@ -354,7 +365,7 @@ function redo(){if(!redoS.length)return;undoS.push(snapshot());restore(redoS.pop
 /* ---------- lookup & geometry ---------- */
 function find(id,p){p=p||plan;let o=p.items.find(x=>x.id===id);if(o)return {k:'item',o};o=p.walls.find(x=>x.id===id);if(o)return {k:'wall',o};o=p.dims.find(x=>x.id===id);if(o)return {k:'dim',o};return null;}
 function corners(it){const c=Math.cos(it.rot*D2R),s=Math.sin(it.rot*D2R),hw=it.w/2,hd=it.d/2;return [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([x,y])=>({x:it.x+x*c-y*s,y:it.y+x*s+y*c}));}
-function aabb(it){const cs=corners(it);return {x0:Math.min(...cs.map(p=>p.x)),y0:Math.min(...cs.map(p=>p.y)),x1:Math.max(...cs.map(p=>p.x)),y1:Math.max(...cs.map(p=>p.y))};}
+function aabb(it){const cs=(it.type&&libOf(it.type).curve)?curveOutlinePts(it):corners(it);return {x0:Math.min(...cs.map(p=>p.x)),y0:Math.min(...cs.map(p=>p.y)),x1:Math.max(...cs.map(p=>p.x)),y1:Math.max(...cs.map(p=>p.y))};}
 function sat(a,b){
   const A=corners(a),B=corners(b);
   for(const poly of [A,B])for(let i=0;i<2;i++){
@@ -426,16 +437,24 @@ function snapPt(p,o){
   return q;
 }
 /* Snap an item whose center would be (cx,cy): line its edges/center up with nearby walls & items, else grid */
+function orientCorner(it,p){
+  if(it.type!=='cornerstage'&&it.type!=='stageround')return;
+  const e=wallExtents(plan);if(!e)return;const left=p.x<(e.x0+e.x1)/2,top=p.y<(e.y0+e.y1)/2;
+  const k=top?(left?'TL':'TR'):(left?'BL':'BR');
+  it.rot=it.type==='cornerstage'?{TL:0,TR:90,BR:180,BL:270}[k]:{TR:45,BR:135,BL:225,TL:315}[k];
+}
 function smartItemPos(it,cx,cy,T){
+  {const o0=offs(it);cx+=(o0.l-o0.r)/2;cy+=(o0.t-o0.b)/2;}
   snapItemPos(it,cx,cy);
   if(!T)return;
-  const {ex,ey}=halfExt(it),tol=smartTol();
-  const hx=snapAxis([cx-ex,cx+ex,cx],T.xs,tol),hy=snapAxis([cy-ey,cy+ey,cy],T.ys,tol);
+  const o=offs(it),tol=smartTol();
+  const hx=snapAxis([cx-o.l,cx+o.r,cx+(o.r-o.l)/2],T.xs,tol),hy=snapAxis([cy-o.t,cy+o.b,cy+(o.b-o.t)/2],T.ys,tol);
   if(hx){it.x=r2(cx+hx.d);guides.push({x:hx.t});}
   if(hy){it.y=r2(cy+hy.d);guides.push({y:hy.t});}
 }
 function halfExt(it){const c=Math.abs(Math.cos(it.rot*D2R)),s=Math.abs(Math.sin(it.rot*D2R));return {ex:(it.w*c+it.d*s)/2,ey:(it.w*s+it.d*c)/2};}
-function snapItemPos(it,cx,cy){const {ex,ey}=halfExt(it);it.x=r2(sv(cx-ex)+ex);it.y=r2(sv(cy-ey)+ey);}
+function offs(it){const b=aabb(it);return {l:it.x-b.x0,r:b.x1-it.x,t:it.y-b.y0,b:b.y1-it.y};}
+function snapItemPos(it,cx,cy){const o=offs(it);it.x=r2(sv(cx-o.l)+o.l);it.y=r2(sv(cy-o.t)+o.t);}
 function wallSnapItem(it){
   let best=null,bd=Math.max(18,24/plan.view.z);
   for(const w of plan.walls){
@@ -539,8 +558,10 @@ function symSVG(it,L){
       [[-1,-1],[0,-1],[1,-1],[-1,1],[0,1],[1,1]].forEach(([a,b])=>s+=`<circle cx="${r2(a*pw/2)}" cy="${r2(b*pd/2)}" r="${r2(pr)}" fill="#071417"/>`);
       return s+`<line x1="${r2(-pw/4)}" y1="${r2(-pd/2)}" x2="${r2(-pw/4)}" y2="${r2(pd/2)}" stroke="rgba(255,255,255,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/><circle cx="${r2(pw/4)}" cy="0" r="${r2(pr*.4)}" fill="#fff"/>`;}
     case 'arc':{const g=curveGeom(it),C={x:-g.ox,y:-g.oy},P=(r,a)=>`${r2(C.x+r*Math.cos(a))} ${r2(C.y+r*Math.sin(a))}`;
+      if(L.pie)return `<path d="${arcPathD(it)}" fill="url(#hatch)" stroke="${sk}" ${SW}/>`;
       const ro=g.R-Math.min(3,(g.R-g.ri)*.15),ri2=g.ri+Math.min(3,(g.R-g.ri)*.15);
       return `<path d="${arcPathD(it)}" fill="${fl}" stroke="${sk}" ${SW}/><path d="M${P(ro,g.a0)}A${r2(ro)} ${r2(ro)} 0 ${g.large} 1 ${P(ro,g.a1)}" fill="none" stroke="${sk}" stroke-dasharray="4 3" ${SW}/>`+(g.ri>0.5?`<path d="M${P(ri2,g.a0)}A${r2(ri2)} ${r2(ri2)} 0 ${g.large} 1 ${P(ri2,g.a1)}" fill="none" stroke="${sk}" stroke-dasharray="4 3" ${SW}/>`:'');}
+    case 'cornerstage':{const c=clamp(it.cut!=null?it.cut:48,0,Math.min(w,d));return `<path d="M${-hw} ${-hd}H${hw}V${r2(hd-c)}L${r2(hw-c)} ${hd}H${-hw}Z" fill="url(#hatch)" stroke="${sk}" ${SW}/>`;}
     case 'labelbox':case 'box':default:return R(-hw,-hd,w,d,fl,`rx="${rx}"`);
   }
 }
@@ -557,6 +578,7 @@ function labelSVG(it,L,o){
   if(!o.labels&&!it.label)return '';
   if(!txt&&L.mark&&L.sym!=='marker')txt=L.mark;
   if(!txt&&!NONAME.has(L.cls)&&it.w*it.d>=900&&L.sym!=='marker')txt=L.n;
+  if(!txt&&o.labels&&(it.type==='cornerstage'||it.type==='stageround'))txt='Stage';
   if(!txt)return '';
   if(L.sym==='marker'){const fs=Math.max(4,it.d*.9);return `<text x="${r2(it.w/2+2)}" y="0" class="lbl" style="text-anchor:start" font-size="${r2(fs)}" transform="rotate(${-it.rot})">${esc(txt)}</text>`;}
   if(L.sym==='arc'){const g=curveGeom(it),my=-g.oy+(g.R+g.ri)/2,mx=-g.ox;let ta=0;const tot=norm(it.rot);if(tot>90&&tot<=270)ta=180;const fs=Math.max(1.5,Math.min(7,(g.R-g.ri)*.42));return `<text x="${r2(mx)}" y="${r2(my)}" class="lbl" font-size="${r2(fs)}" transform="rotate(${ta} ${r2(mx)} ${r2(my)})">${esc(txt)}</text>`;}
@@ -752,7 +774,7 @@ function renderOverlay(){
   if(drag&&drag.m==='room'){const a=drag.a,b=drag.b,x0=Math.min(a.x,b.x),y0=Math.min(a.y,b.y),W=Math.abs(b.x-a.x),H=Math.abs(b.y-a.y);s+=`<rect class="draftfill" x="${x0}" y="${y0}" width="${W}" height="${H}"/><text class="sz" x="${r2(x0+W/2)}" y="${r2(y0+H/2)}" font-size="${r2(13/z)}" stroke-width="${r2(3/z)}">${fmt(W)} × ${fmt(H)} inside · ${Math.round(W*H/144)} sq ft</text>`;}
   if(drag&&drag.m==='measure'){s+=dimSVG({x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y},{z,live:false});}
   if(drag&&drag.m==='marquee'){const a=drag.a,b=drag.b;s+=`<rect class="draftfill" x="${Math.min(a.x,b.x)}" y="${Math.min(a.y,b.y)}" width="${Math.abs(b.x-a.x)}" height="${Math.abs(b.y-a.y)}"/>`;}
-  if(tool==='place'&&hoverRaw&&placeType){guides=[];const it=newItem(placeType);smartItemPos(it,hoverRaw.x,hoverRaw.y,smartOn()?snapTargets('item'):null);if(libOf(placeType).wallSnap&&!altDown){it.x=hoverRaw.x;it.y=hoverRaw.y;if(!wallSnapItem(it))smartItemPos(it,hoverRaw.x,hoverRaw.y,null);else guides=[];}s+=`<g opacity=".55">${itemSVG(it,{z,live:false,labels:true})}</g>`;}
+  if(tool==='place'&&hoverRaw&&placeType){guides=[];const it=newItem(placeType);orientCorner(it,hoverRaw);smartItemPos(it,hoverRaw.x,hoverRaw.y,smartOn()?snapTargets('item'):null);if(libOf(placeType).wallSnap&&!altDown){it.x=hoverRaw.x;it.y=hoverRaw.y;if(!wallSnapItem(it))smartItemPos(it,hoverRaw.x,hoverRaw.y,null);else guides=[];}s+=`<g opacity=".55">${itemSVG(it,{z,live:false,labels:true})}</g>`;}
   if(tool==='calib'){calibPts.forEach(p=>s+=`<circle class="dot" cx="${p.x}" cy="${p.y}" r="${r2(5/z)}"/>`);if(calibPts.length===1&&hoverRaw)s+=`<line class="draft" x1="${calibPts[0].x}" y1="${calibPts[0].y}" x2="${hoverRaw.x}" y2="${hoverRaw.y}"/>`;}
   if(guides.length){const v=plan.view,W=svg.clientWidth,H=svg.clientHeight,x0=-v.x/v.z,y0=-v.y/v.z,x1=(W-v.x)/v.z,y1=(H-v.y)/v.z;
     const seen=new Set();guides.forEach(g=>{const k=g.x!=null?'x'+r2(g.x):'y'+r2(g.y);if(seen.has(k))return;seen.add(k);
@@ -800,7 +822,7 @@ function cloneObjs(objs,dx,dy){
 function duplicateSel(){const objs=selObjs();if(!objs.length)return;pushUndo();sel=new Set(cloneObjs(objs,12,12));commit();}
 function rotateSel(deg){
   const objs=selObjs().filter(f=>!f.o.locked);if(!objs.length)return;pushUndo();
-  if(objs.length===1&&objs[0].k==='item'){const it=objs[0].o;const {ex,ey}=halfExt(it);const x0=it.x-ex,y0=it.y-ey;it.rot=norm(it.rot+deg);if(Math.abs(deg)%90===0){const h=halfExt(it);it.x=r2(x0+h.ex);it.y=r2(y0+h.ey);}commit();return;}
+  if(objs.length===1&&objs[0].k==='item'){const it=objs[0].o;const b0=aabb(it);it.rot=norm(it.rot+deg);if(Math.abs(deg)%90===0){const b1=aabb(it);it.x=r2(it.x+b0.x0-b1.x0);it.y=r2(it.y+b0.y0-b1.y0);}commit();return;}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   objs.forEach(f=>{if(f.k==='item'){const b=aabb(f.o);x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1);}else{x0=Math.min(x0,f.o.x1,f.o.x2);x1=Math.max(x1,f.o.x1,f.o.x2);y0=Math.min(y0,f.o.y1,f.o.y2);y1=Math.max(y1,f.o.y1,f.o.y2);}});
   const cx=sv((x0+x1)/2),cy=sv((y0+y1)/2),c=Math.cos(deg*D2R),s=Math.sin(deg*D2R);
@@ -934,7 +956,7 @@ svg.addEventListener('pointerdown',e=>{
   if(tool==='room'){altDown=e.altKey;const a=snapPt(p);guides=[];drag={m:'room',a,b:a};render();return;}
   if(tool==='measure'){altDown=e.altKey;const a=snapPt(p,{mode:'item'});guides=[];drag={m:'measure',a,b:a};render();return;}
   if(tool==='place'){
-    altDown=e.altKey;guides=[];const L=libOf(placeType),it=newItem(placeType);smartItemPos(it,p.x,p.y,smartOn()?snapTargets('item'):null);guides=[];
+    altDown=e.altKey;guides=[];const L=libOf(placeType),it=newItem(placeType);orientCorner(it,p);smartItemPos(it,p.x,p.y,smartOn()?snapTargets('item'):null);guides=[];
     if(L.wallSnap&&!e.altKey){it.x=p.x;it.y=p.y;if(!wallSnapItem(it))snapItemPos(it,p.x,p.y);}
     pushUndo();plan.items.push(it);sel=new Set([it.id]);
     if(!e.shiftKey)setTool('select');
@@ -1147,6 +1169,9 @@ function renderPanel(){
       if(isZone)h+=`<label>Area type (sets the color)<select data-f="area"><option value="">— choose —</option>${AREAS.map(a=>`<option value="${a[0]}" ${o.area===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>`;
       h+=`<label>${isText?'Text':isZone?'Room / area name':'Label (optional)'}<input data-f="label" value="${esc(o.label)}" placeholder="${esc(L.n)}"></label>`;
       if(isText)h+=`<label>Text size<input data-f="size" data-len="1" value="${esc(fmt(o.size||10))}"></label>`;
+      else if(L.pie){const g=curveGeom(o);
+        h+=`<div class="row2">${lenIn('radius',o.radius,'Radius (from the corner)')}<label>Sweep°<input data-f="sweep" type="number" min="10" max="350" step="5" value="${o.sweep}"></label></div>`;
+        h+=`<p class="note">Front edge ${fmt(g.R*g.sw)} · stage area <b style="color:var(--cream)">${Math.round(stageArea(o))} sq ft</b>. It turns to face whichever corner you drop it in and snaps to both walls; R rotates it 90°. Plain-number radius = feet.</p>`;}
       else if(L.curve){const ci=curveInfo(o);
         h+=`<div class="row2">${lenIn('radius',o.radius,'Outer radius')}${lenIn('counter',o.counter,'Counter depth')}</div>`;
         h+=`<label>Sweep (degrees of arc: 90 = quarter, 180 = half)<input data-f="sweep" type="number" min="10" max="350" step="5" value="${o.sweep}"></label>`;
@@ -1154,6 +1179,8 @@ function renderPanel(){
         h+=`<p class="note">Outside edge ${fmt(ci.outer)} · inside edge ${fmt(ci.inner)} · fits about <b style="color:var(--cream)">${ci.stools} stools</b> on the outside at 24" spacing.<br>Plain numbers: radius &amp; span = feet, counter &amp; bulge = inches.</p>`;}
       else h+=`<div class="row2">${lenIn('w',o.w,'Width',isZone?'ft':'in')}${lenIn('d',o.d,'Depth',isZone?'ft':'in')}</div><p class="note" style="margin-top:-4px">Plain numbers = ${isZone?'feet':'inches'} · or type 2' 6"</p>`;
       if(isZone)h+=`<p class="note">Area: <b style="color:var(--cream)">${Math.round(o.w*o.d/144)} sq ft</b></p>`;
+      if(o.type==='cornerstage')h+=`${lenIn('cut','cut' in o?o.cut:48,'Angled front cut (0 = square, full = triangle)')}<p class="note">It turns to fit whichever corner you drop it in; R rotates it 90°. Stage area <b style="color:var(--cream)">${Math.round(stageArea(o))} sq ft</b>.</p>`;
+      if(o.type==='stage')h+=`<p class="note">Stage area <b style="color:var(--cream)">${Math.round(stageArea(o))} sq ft</b></p>`;
       h+=`<div class="row2">${lenIn('left',b.x0,'From left (x)')}${lenIn('top',b.y0,'From top (y)')}</div>`;
       h+=`<div class="row2"><label>Rotation°<input data-f="rot" type="number" step="15" value="${o.rot}"></label>`;
       if(L.cls==='seat'||o.seats)h+=`<label>Seats<input data-f="seats" type="number" min="0" value="${o.seats||0}"></label>`;
@@ -1265,6 +1292,7 @@ panel.addEventListener('change',e=>{
     else if(k==='label'){o.label=v;if(o.type==='text')textDims(o);}
     else if(k==='area'){const old=AREAMAP[o.area];o.area=v;o.color='';const a=AREAMAP[v];if(a&&(!o.label||o.label==='Zone'||(old&&o.label===old.n.split(' /')[0])))o.label=a.n.split(' /')[0];}
     else if(k==='cueLen'){o.cueLen=Math.max(0,v);}
+    else if(k==='cut'){o.cut=clamp(v,0,Math.min(o.w,o.d));}
     else if(L.curve&&['radius','counter','sweep','span','bulge'].includes(k)){
       const keep=curveCenterWorld(o);
       if(k==='radius'&&v>0)o.radius=v;
@@ -1456,7 +1484,7 @@ function shellDialog(){
 function planJSON(p){
   const o={id:p.id,name:p.name};if(p.description)o.description=p.description;const bf=beforeOf(p);if(bf){o.before=bf.id;o.beforeName=bf.name;}
   o.walls=p.walls.map(w=>{const r={x1:q4(w.x1),y1:q4(w.y1),x2:q4(w.x2),y2:q4(w.y2),t:q4(w.t),kind:w.kind};if(w.label)r.label=w.label;if(w.notes)r.notes=w.notes;if(w.locked)r.locked=true;return r;});
-  o.items=p.items.map(it=>{const r={type:it.type};if(it.label)r.label=it.label;Object.assign(r,{x:q4(it.x),y:q4(it.y),w:q4(it.w),d:q4(it.d)});if(it.rot)r.rot=it.rot;if(it.flip)r.flip=true;if(it.seats)r.seats=it.seats;if(it.taps!=null)r.taps=it.taps;if(it.bowls!=null)r.bowls=it.bowls;if(it.size)r.size=it.size;if(libOf(it.type).curve){r.radius=q4(it.radius);r.sweep=it.sweep;r.counter=q4(it.counter);}if(it.area)r.area=it.area;if(it.cueLen!=null)r.cueLen=it.cueLen;if(it.color)r.color=it.color;if(it.notes)r.notes=it.notes;if(it.locked)r.locked=true;return r;});
+  o.items=p.items.map(it=>{const r={type:it.type};if(it.label)r.label=it.label;Object.assign(r,{x:q4(it.x),y:q4(it.y),w:q4(it.w),d:q4(it.d)});if(it.rot)r.rot=it.rot;if(it.flip)r.flip=true;if(it.seats)r.seats=it.seats;if(it.taps!=null)r.taps=it.taps;if(it.bowls!=null)r.bowls=it.bowls;if(it.size)r.size=it.size;if(libOf(it.type).curve){r.radius=q4(it.radius);r.sweep=it.sweep;r.counter=q4(it.counter);}if(it.area)r.area=it.area;if(it.cueLen!=null)r.cueLen=it.cueLen;if(it.cut!=null)r.cut=it.cut;if(it.color)r.color=it.color;if(it.notes)r.notes=it.notes;if(it.locked)r.locked=true;return r;});
   o.dims=p.dims.map(m=>{const r={x1:q4(m.x1),y1:q4(m.y1),x2:q4(m.x2),y2:q4(m.y2)};if(m.label)r.label=m.label;return r;});
   return o;
 }
@@ -1467,6 +1495,7 @@ function exportText(scope){
   L.push(`Project: ${P.name}   ·   Exported: ${new Date().toLocaleString()}`);
   L.push('Zone "area" types: '+AREAS.map(a=>a[0]+'='+a[1]).join(', ')+'. A plan with "before" is the future version of that plan (NOW → AFTER); to propose a future layout for an existing plan, set "before" to that plan\'s id.');
   L.push('Curved bars (types curvebar, roundbar): radius = OUTER edge radius, counter = counter depth, sweep = degrees of arc; at rot 0 the arc bulges toward +y (down) and its ends point up; w/d are its bounding box and are recalculated automatically, x,y = center of that box.');
+  L.push('Corner stages: "cornerstage" is a w x d platform whose bottom-right corner is cut at 45° by "cut" inches (its square corner is top-left at rot 0); "stageround" is a quarter-round platform (radius, sweep) whose corner point is at the top-right of its box at its default rot 45.');
   L.push('Units are inches. Origin (0,0) is top-left; x grows right, y grows down. Item x,y = CENTER; w = width along the item\'s own x, d = depth; rot = degrees clockwise (rot 0 = chairs/doors/toilets face "down" the screen). Walls are centerlines with thickness t. Doors swing toward their +d side.');
   if(P.notes.trim())L.push('','PROJECT NOTES / GOALS:',P.notes.trim());
   plans.forEach(p=>{
@@ -1481,6 +1510,7 @@ function exportText(scope){
       const nm=f=>f.k==='wall'?'wall':(f.o.label||libOf(f.o.type).n);const sb=summary(bf);
       L.push(`AFTER-VERSION of “${bf.name}” (NOW). Seats ${sb.seats} → ${s.seats}.`);
       L.push(`  New (${nw.length}): ${nw.join(', ')||'—'}`);L.push(`  Moved/resized (${ch.length}): ${ch.join(', ')||'—'}`);L.push(`  Removed (${D.removed.length}): ${D.removed.map(nm).join(', ')||'—'}`);}
+    p.items.filter(i=>stageArea(i)>0).forEach(st=>L.push(`Stage${st.label?` “${st.label}”`:''} (${libOf(st.type).n}): ${Math.round(stageArea(st))} sq ft`));
     p.items.filter(i=>libOf(i.type).sym==='pool'&&i.cueLen>0).forEach(pt=>{const c=cueRect(pt);L.push(`Pool table${pt.label?` “${pt.label}”`:''}: cue clearance box ${fmt(c.w)} × ${fmt(c.d)}${cueClash(p).has(pt.id)?' — CONFLICTS with a wall or furniture':' — clear'}`);});
     const ck=Object.keys(s.counts).sort();if(ck.length)L.push('Counts: '+ck.map(k=>`${k} ×${s.counts[k]}`).join(', '));
     if(p.walls.length){L.push('Walls:');p.walls.forEach((w,i)=>L.push(`  W${i+1}: ${w.kind}, ${fmt(wlen(w))} long, ${fmt(w.t)} thick, from (${fmt(w.x1)}, ${fmt(w.y1)}) to (${fmt(w.x2)}, ${fmt(w.y2)})${w.label?` — ${w.label}`:''}${w.locked?' [locked/existing]':''}${w.notes?` — NOTE: ${w.notes}`:''}`));}
@@ -1590,6 +1620,7 @@ function helpDialog(){
   <p><b>Now → After:</b> on any plan, click <i>Make an “After” version…</i> to copy it into a future layout (a new tab or an existing one). A <b>NOW / AFTER</b> switch appears at the top of the canvas — flip between them (or press <kbd>X</kbd>), turn on <i>Show changes</i> to see what's new (green), moved (gold) and removed (red), and hit <b>▶ Present</b> for a clean full-screen view: <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> to flip, <kbd>Esc</kbd> to exit.</p>
   <p><b>Color-coding:</b> drop a <i>Room / area</i>, stretch it over a space and pick an area type (Lounge, Bar, Games, Back of house…). The plan panel shows a color key with square footage per type, and the PNG includes it.</p>
   <p><b>Curved bars:</b> drop a <i>Curved bar</i> or <i>Half-round bar</i>, then set its outer radius, counter depth and sweep — or just enter the span (end to end) and bulge you measured on site, and it works out the curve. It shows the outside/inside edge lengths and how many stools fit.</p>
+  <p><b>Corner stages:</b> under <i>Stage</i> there's a rectangular stage, an angled-front corner stage (set how much the front corner is cut — all the way gives a triangle) and a quarter-round corner stage (set the radius). Drop one near a corner and it snaps to both walls; <kbd>R</kbd> turns it to the next corner. The panel shows the stage's square footage.</p>
   <p><b>Pool tables:</b> 7, 8 and 9 ft tables include a dashed cue-clearance box (58" cue on every side, adjustable). It turns red if it runs into a wall or furniture.</p>
   <p><b>Lining things up:</b> with <b>Smart snap</b> on, anything you drag, drop or resize lines its edges and centers up with nearby walls (wall <i>faces</i>, so counters sit flush) and other pieces — a pink dashed line shows what it locked to. Walls you draw lock onto other walls' centerlines (for clean T-junctions). Select several pieces to get <i>Line them up</i>, <i>Space evenly</i> and <i>Butt together</i>. Hold <kbd>Alt</kbd> to drag freely. For exact spots, type <i>From left / From top</i> in the right panel.</p>
   <p><b>Working with Claude:</b> click <b>Export for Claude</b> → Copy, and paste it into a chat (plus the PNG if you like). Add your goals in <i>Project notes</i> and notes on any item or wall (“existing plumbing”, “can't move”). Claude can reply with a JSON layout — paste it into <b>Import</b> and it opens as a new tab.</p>
