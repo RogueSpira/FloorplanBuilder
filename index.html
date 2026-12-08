@@ -168,6 +168,7 @@ body.present #pairbar .pb small{font-size:13px}
     <span id="coords">x — · y —</span>
     <span class="sep"></span>
     <span>Snap <select id="snapSel"><option value="0">Off (¼")</option><option value="1">1"</option><option value="3">3"</option><option value="6">6"</option><option value="12">1'</option></select></span>
+    <label class="chk" title="Line edges up with nearby walls and pieces (pink guide lines). Hold Alt to turn off while dragging."><input type="checkbox" id="tSmart">Smart snap</label>
     <label class="chk"><input type="checkbox" id="tGrid">Grid</label>
     <label class="chk"><input type="checkbox" id="tLabels">Labels</label>
     <label class="chk"><input type="checkbox" id="tLengths">Wall lengths</label>
@@ -291,7 +292,7 @@ function newPlan(name,desc){return {id:uid(),name:name||'New plan',description:d
 function defaultProject(){
   const a=newPlan('Existing bar','The current Mandarin layout as it stands today');
   const b=newPlan('Expansion — next door','The newly purchased unit next door');
-  return {format:'kava-floorplan',version:1,name:'Kava & Co Mandarin — expansion',notes:'',settings:{snap:6,grid:1,labels:1,lengths:1,overlap:1,wallT:6,wallK:'wall',changes:1},plans:[a,b],active:a.id};
+  return {format:'kava-floorplan',version:1,name:'Kava & Co Mandarin — expansion',notes:'',settings:{snap:6,grid:1,labels:1,lengths:1,overlap:1,wallT:6,wallK:'wall',changes:1,smart:1},plans:[a,b],active:a.id};
 }
 function textDims(it){const s=it.size||10;it.d=r2(s*1.45);it.w=r2(Math.max(s,(it.label||'').length*s*0.56+s*0.4));}
 function newItem(t){
@@ -387,16 +388,51 @@ function nearEndpoint(p,excl){
   }
   return best;
 }
+let guides=[],altDown=false;
+const smartOn=()=>P.settings.smart!==0&&!altDown;
+/* Lines other things can line up with. mode 'item' = wall FACES + item edges/centers; mode 'wall' = wall CENTERLINES + item edges */
+function snapTargets(mode,excl){
+  const xs=[],ys=[];
+  for(const w of plan.walls){
+    if(excl&&excl.has(w.id))continue;const h=w.t/2;
+    if(Math.abs(w.x1-w.x2)<.01){const x=w.x1,a=Math.min(w.y1,w.y2),b=Math.max(w.y1,w.y2);if(mode==='item'){xs.push(x-h,x+h);ys.push(a-h,b+h);}else{xs.push(x);ys.push(a,b);}}
+    else if(Math.abs(w.y1-w.y2)<.01){const y=w.y1,a=Math.min(w.x1,w.x2),b=Math.max(w.x1,w.x2);if(mode==='item'){ys.push(y-h,y+h);xs.push(a-h,b+h);}else{ys.push(y);xs.push(a,b);}}
+  }
+  for(const it of plan.items){
+    if(excl&&excl.has(it.id))continue;if(it.type==='text')continue;
+    const b=aabb(it);xs.push(b.x0,b.x1);ys.push(b.y0,b.y1);
+    if(it.type!=='zone'){xs.push((b.x0+b.x1)/2);ys.push((b.y0+b.y1)/2);}
+  }
+  return {xs,ys};
+}
+function snapAxis(selfVals,targets,tol){let best=null;for(const v of selfVals)for(const t of targets){const d=t-v;if(Math.abs(d)<=tol&&(!best||Math.abs(d)<Math.abs(best.d)-1e-6))best={d,t};}return best;}
+const smartTol=()=>9/plan.view.z;
 function snapPt(p,o){
   o=o||{};
   const ep=nearEndpoint(p,o.excl);if(ep)return ep;
+  const T=smartOn()?(o.T||snapTargets(o.mode||'wall',o.exclIds)):null,tol=smartTol();
   if(o.from&&!o.free){
     const dx=p.x-o.from.x,dy=p.y-o.from.y,raw=Math.atan2(dy,dx);
     const a=Math.round(raw/(Math.PI/4))*(Math.PI/4);
     const L=sv(Math.hypot(dx,dy)*Math.cos(raw-a));
-    return {x:r2(o.from.x+L*Math.cos(a)),y:r2(o.from.y+L*Math.sin(a))};
+    const q={x:r2(o.from.x+L*Math.cos(a)),y:r2(o.from.y+L*Math.sin(a))};
+    if(T){const ca=Math.abs(Math.cos(a)),sa=Math.abs(Math.sin(a));
+      if(sa<.01){const rx=o.from.x+Math.hypot(dx,dy)*Math.cos(raw-a)*Math.sign(Math.cos(a));const h=snapAxis([rx],T.xs,tol);if(h){q.x=r2(h.t);guides.push({x:h.t});}}
+      else if(ca<.01){const ry=o.from.y+Math.hypot(dx,dy)*Math.cos(raw-a)*Math.sign(Math.sin(a));const h=snapAxis([ry],T.ys,tol);if(h){q.y=r2(h.t);guides.push({y:h.t});}}}
+    return q;
   }
-  return {x:sv(p.x),y:sv(p.y)};
+  const q={x:sv(p.x),y:sv(p.y)};
+  if(T){const hx=snapAxis([p.x],T.xs,tol),hy=snapAxis([p.y],T.ys,tol);if(hx){q.x=r2(hx.t);guides.push({x:hx.t});}if(hy){q.y=r2(hy.t);guides.push({y:hy.t});}}
+  return q;
+}
+/* Snap an item whose center would be (cx,cy): line its edges/center up with nearby walls & items, else grid */
+function smartItemPos(it,cx,cy,T){
+  snapItemPos(it,cx,cy);
+  if(!T)return;
+  const {ex,ey}=halfExt(it),tol=smartTol();
+  const hx=snapAxis([cx-ex,cx+ex,cx],T.xs,tol),hy=snapAxis([cy-ey,cy+ey,cy],T.ys,tol);
+  if(hx){it.x=r2(cx+hx.d);guides.push({x:hx.t});}
+  if(hy){it.y=r2(cy+hy.d);guides.push({y:hy.t});}
 }
 function halfExt(it){const c=Math.abs(Math.cos(it.rot*D2R)),s=Math.abs(Math.sin(it.rot*D2R));return {ex:(it.w*c+it.d*s)/2,ey:(it.w*s+it.d*c)/2};}
 function snapItemPos(it,cx,cy){const {ex,ey}=halfExt(it);it.x=r2(sv(cx-ex)+ex);it.y=r2(sv(cy-ey)+ey);}
@@ -439,6 +475,7 @@ text{font-family:'DM Sans',Arial,Helvetica,sans-serif}
 .sz{fill:#F27A1A;font-weight:700;text-anchor:middle;dominant-baseline:hanging;paint-order:stroke;stroke:#FBF4E6;stroke-linejoin:round}
 .dot{fill:#F27A1A;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
 .locked{opacity:.92}
+.guide{stroke:#FB1EC2;stroke-width:1.2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .dnew{fill:rgba(22,163,74,.13);stroke:#16A34A;stroke-width:2.4;vector-effect:non-scaling-stroke}
 .dmod{fill:rgba(217,154,0,.13);stroke:#D99A00;stroke-width:2.4;vector-effect:non-scaling-stroke}
 .drm{fill:rgba(220,38,38,.07);stroke:#DC2626;stroke-width:1.8;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
@@ -715,8 +752,11 @@ function renderOverlay(){
   if(drag&&drag.m==='room'){const a=drag.a,b=drag.b,x0=Math.min(a.x,b.x),y0=Math.min(a.y,b.y),W=Math.abs(b.x-a.x),H=Math.abs(b.y-a.y);s+=`<rect class="draftfill" x="${x0}" y="${y0}" width="${W}" height="${H}"/><text class="sz" x="${r2(x0+W/2)}" y="${r2(y0+H/2)}" font-size="${r2(13/z)}" stroke-width="${r2(3/z)}">${fmt(W)} × ${fmt(H)} inside · ${Math.round(W*H/144)} sq ft</text>`;}
   if(drag&&drag.m==='measure'){s+=dimSVG({x1:drag.a.x,y1:drag.a.y,x2:drag.b.x,y2:drag.b.y},{z,live:false});}
   if(drag&&drag.m==='marquee'){const a=drag.a,b=drag.b;s+=`<rect class="draftfill" x="${Math.min(a.x,b.x)}" y="${Math.min(a.y,b.y)}" width="${Math.abs(b.x-a.x)}" height="${Math.abs(b.y-a.y)}"/>`;}
-  if(tool==='place'&&hoverRaw&&placeType){const it=newItem(placeType);snapItemPos(it,hoverRaw.x,hoverRaw.y);if(libOf(placeType).wallSnap){it.x=hoverRaw.x;it.y=hoverRaw.y;if(!wallSnapItem(it))snapItemPos(it,hoverRaw.x,hoverRaw.y);}s+=`<g opacity=".55">${itemSVG(it,{z,live:false,labels:true})}</g>`;}
+  if(tool==='place'&&hoverRaw&&placeType){guides=[];const it=newItem(placeType);smartItemPos(it,hoverRaw.x,hoverRaw.y,smartOn()?snapTargets('item'):null);if(libOf(placeType).wallSnap&&!altDown){it.x=hoverRaw.x;it.y=hoverRaw.y;if(!wallSnapItem(it))smartItemPos(it,hoverRaw.x,hoverRaw.y,null);else guides=[];}s+=`<g opacity=".55">${itemSVG(it,{z,live:false,labels:true})}</g>`;}
   if(tool==='calib'){calibPts.forEach(p=>s+=`<circle class="dot" cx="${p.x}" cy="${p.y}" r="${r2(5/z)}"/>`);if(calibPts.length===1&&hoverRaw)s+=`<line class="draft" x1="${calibPts[0].x}" y1="${calibPts[0].y}" x2="${hoverRaw.x}" y2="${hoverRaw.y}"/>`;}
+  if(guides.length){const v=plan.view,W=svg.clientWidth,H=svg.clientHeight,x0=-v.x/v.z,y0=-v.y/v.z,x1=(W-v.x)/v.z,y1=(H-v.y)/v.z;
+    const seen=new Set();guides.forEach(g=>{const k=g.x!=null?'x'+r2(g.x):'y'+r2(g.y);if(seen.has(k))return;seen.add(k);
+      s+=g.x!=null?`<line class="guide" x1="${g.x}" y1="${y0}" x2="${g.x}" y2="${y1}"/>`:`<line class="guide" x1="${x0}" y1="${g.y}" x2="${x1}" y2="${g.y}"/>`;});}
   overlayG.innerHTML=s;
 }
 
@@ -769,6 +809,33 @@ function rotateSel(deg){
   commit();
 }
 function nudge(dx,dy){const objs=selObjs().filter(f=>!f.o.locked);if(!objs.length)return;pushUndo();objs.forEach(f=>{const o=f.o;if(f.k==='item'){o.x=r2(o.x+dx);o.y=r2(o.y+dy);}else{o.x1=r2(o.x1+dx);o.x2=r2(o.x2+dx);o.y1=r2(o.y1+dy);o.y2=r2(o.y2+dy);}});commit();}
+function bbOf(f){const o=f.o;if(f.k==='item'){const b=aabb(o);return b;}const h=f.k==='wall'?o.t/2:0;return {x0:Math.min(o.x1,o.x2)-h,y0:Math.min(o.y1,o.y2)-h,x1:Math.max(o.x1,o.x2)+h,y1:Math.max(o.y1,o.y2)+h};}
+function shiftObj(f,dx,dy){const o=f.o;if(f.k==='item'){o.x=r2(o.x+dx);o.y=r2(o.y+dy);}else{o.x1=r2(o.x1+dx);o.x2=r2(o.x2+dx);o.y1=r2(o.y1+dy);o.y2=r2(o.y2+dy);}}
+function alignSel(mode){
+  const objs=selObjs().filter(f=>!f.o.locked&&f.k!=='dim');if(objs.length<2)return;pushUndo();
+  const bs=objs.map(bbOf),mn=k=>Math.min(...bs.map(b=>b[k])),mx=k=>Math.max(...bs.map(b=>b[k]));
+  const X0=mn('x0'),X1=mx('x1'),Y0=mn('y0'),Y1=mx('y1'),CX=(X0+X1)/2,CY=(Y0+Y1)/2;
+  objs.forEach((f,i)=>{const b=bs[i];let dx=0,dy=0;
+    if(mode==='al')dx=X0-b.x0;if(mode==='ar')dx=X1-b.x1;if(mode==='ach')dx=CX-(b.x0+b.x1)/2;
+    if(mode==='at')dy=Y0-b.y0;if(mode==='ab')dy=Y1-b.y1;if(mode==='acv')dy=CY-(b.y0+b.y1)/2;
+    shiftObj(f,dx,dy);});
+  commit();
+}
+function distributeSel(horiz){
+  const objs=selObjs().filter(f=>!f.o.locked&&f.k!=='dim');if(objs.length<3){toast('Pick 3 or more pieces to space evenly');return;}pushUndo();
+  const a=horiz?'x0':'y0',b=horiz?'x1':'y1',arr=objs.map(f=>({f,bb:bbOf(f)})).sort((p,q)=>p.bb[a]-q.bb[a]);
+  const total=arr.reduce((s,o)=>s+(o.bb[b]-o.bb[a]),0),span=arr[arr.length-1].bb[b]-arr[0].bb[a],gap=(span-total)/(arr.length-1);
+  let cur=arr[0].bb[a];arr.forEach(o=>{const d=cur-o.bb[a];shiftObj(o.f,horiz?d:0,horiz?0:d);cur+=o.bb[b]-o.bb[a]+gap;});
+  commit();toast(`Gaps set to ${fmt(Math.max(0,gap))}`);
+}
+function packSel(){
+  const objs=selObjs().filter(f=>!f.o.locked&&f.k!=='dim');if(objs.length<2)return;
+  const bs=objs.map(bbOf),spanX=Math.max(...bs.map(q=>q.x1))-Math.min(...bs.map(q=>q.x0)),spanY=Math.max(...bs.map(q=>q.y1))-Math.min(...bs.map(q=>q.y0));
+  const horiz=spanX>=spanY,a=horiz?'x0':'y0',b=horiz?'x1':'y1';pushUndo();
+  const arr=objs.map((f,i)=>({f,bb:bs[i]})).sort((p,q)=>p.bb[a]-q.bb[a]);
+  let cur=arr[0].bb[b];for(let i=1;i<arr.length;i++){const o=arr[i],d=cur-o.bb[a];shiftObj(o.f,horiz?d:0,horiz?0:d);cur=o.bb[b]+d;}
+  commit();toast(horiz?'Pushed together left-to-right':'Pushed together top-to-bottom');
+}
 function order(front){const objs=selObjs().filter(f=>f.k==='item').map(f=>f.o);if(!objs.length)return;pushUndo();plan.items=plan.items.filter(o=>!objs.includes(o));plan.items=front?plan.items.concat(objs):objs.concat(plan.items);commit();}
 
 /* ---------- tools ---------- */
@@ -854,6 +921,7 @@ svg.addEventListener('pointerdown',e=>{
     drag={m:'marquee',a:p,b:p,base:new Set(sel)};renderPanel();render();return;
   }
   if(tool==='wall'){
+    altDown=e.altKey;guides=[];
     const from=chain?chain.pts[chain.pts.length-1]:null;
     const sp=snapPt(p,{from,free:e.shiftKey});
     if(!chain){chain={pts:[sp],before:snapshot(),count:0};render();return;}
@@ -863,10 +931,10 @@ svg.addEventListener('pointerdown',e=>{
     if(chain.pts.length>2&&Math.hypot(sp.x-first.x,sp.y-first.y)<.5){finishChain();return;}
     render();return;
   }
-  if(tool==='room'){const a=snapPt(p);drag={m:'room',a,b:a};render();return;}
-  if(tool==='measure'){const a=snapPt(p);drag={m:'measure',a,b:a};render();return;}
+  if(tool==='room'){altDown=e.altKey;const a=snapPt(p);guides=[];drag={m:'room',a,b:a};render();return;}
+  if(tool==='measure'){altDown=e.altKey;const a=snapPt(p,{mode:'item'});guides=[];drag={m:'measure',a,b:a};render();return;}
   if(tool==='place'){
-    const L=libOf(placeType),it=newItem(placeType);snapItemPos(it,p.x,p.y);
+    altDown=e.altKey;guides=[];const L=libOf(placeType),it=newItem(placeType);smartItemPos(it,p.x,p.y,smartOn()?snapTargets('item'):null);guides=[];
     if(L.wallSnap&&!e.altKey){it.x=p.x;it.y=p.y;if(!wallSnapItem(it))snapItemPos(it,p.x,p.y);}
     pushUndo();plan.items.push(it);sel=new Set([it.id]);
     if(!e.shiftKey)setTool('select');
@@ -884,10 +952,11 @@ svg.addEventListener('pointerdown',e=>{
 function beginMove(id,p){
   drag={m:'move',start:p,primary:id,before:snapshot(),orig:new Map(),moved:false};
   for(const sid of sel){const f=find(sid);if(!f||f.o.locked)continue;drag.orig.set(sid,JSON.parse(JSON.stringify(f.o)));}
+  const pf=find(id);drag.T=snapTargets(pf&&pf.k==='wall'?'wall':'item',new Set(drag.orig.keys()));
 }
 function beginHandle(id,h,p){
   const f=find(id);if(!f)return;
-  if(f.k==='item'){drag={m:h==='rot'?'rotate':'resize',id,h,o0:JSON.parse(JSON.stringify(f.o)),before:snapshot()};return;}
+  if(f.k==='item'){drag={m:h==='rot'?'rotate':'resize',id,h,o0:JSON.parse(JSON.stringify(f.o)),before:snapshot(),T:snapTargets('item',new Set([id]))};return;}
   const e=+h.slice(1),w=f.o;
   const refs=f.k==='wall'?endpointRefs(w['x'+e],w['y'+e]):[{w,e}];
   if(!refs.some(r=>r.w===w))refs.push({w,e});
@@ -900,11 +969,11 @@ svg.addEventListener('pointermove',e=>{
     const z=clamp(pinch.z0*d/pinch.d0,.08,48),wx=(pinch.mx-r.left-pinch.vx)/pinch.z0,wy=(pinch.my-r.top-pinch.vy)/pinch.z0;
     plan.view.z=z;plan.view.x=mx-r.left-wx*z;plan.view.y=my-r.top-wy*z;render();return;
   }
-  const p=toWorld(e.clientX,e.clientY);hoverRaw=p;
+  const p=toWorld(e.clientX,e.clientY);hoverRaw=p;guides=[];altDown=e.altKey;
   $('#coords').textContent=`x ${fmt(p.x)} · y ${fmt(p.y)}`;
   if(!drag){
     if(tool==='wall'){hoverSnap=snapPt(p,{from:chain?chain.pts[chain.pts.length-1]:null,free:e.shiftKey});renderOverlay();}
-    else if(tool==='room'||tool==='measure'){hoverSnap=snapPt(p);renderOverlay();}
+    else if(tool==='room'||tool==='measure'){hoverSnap=snapPt(p,{mode:tool==='measure'?'item':'wall'});renderOverlay();}
     else if(tool==='place'||tool==='calib')renderOverlay();
     return;
   }
@@ -913,33 +982,45 @@ svg.addEventListener('pointermove',e=>{
     case 'pan':plan.view.x=drag.vx+e.clientX-drag.sx;plan.view.y=drag.vy+e.clientY-drag.sy;render();break;
     case 'marquee':drag.b=p;renderOverlay();break;
     case 'room':drag.b=snapPt(p);renderOverlay();break;
-    case 'measure':drag.b=snapPt(p,{from:drag.a,free:e.shiftKey});renderOverlay();break;
+    case 'measure':drag.b=snapPt(p,{from:drag.a,free:e.shiftKey,mode:'item'});renderOverlay();break;
     case 'bg':plan.bg.x=r2(drag.ox+p.x-drag.start.x);plan.bg.y=r2(drag.oy+p.y-drag.start.y);updateBG();break;
     case 'move':{
       const dx=p.x-drag.start.x,dy=p.y-drag.start.y;
       if(!drag.moved&&Math.hypot(dx,dy)*z<3)return;drag.moved=true;
       let ddx=dx,ddy=dy;const po=drag.orig.get(drag.primary);
-      if(po&&!e.altKey){let rx,ry;if(po.w!=null&&po.type){const b=aabb(po);rx=b.x0;ry=b.y0;}else{rx=po.x1;ry=po.y1;}ddx=sv(rx+dx)-rx;ddy=sv(ry+dy)-ry;}
+      if(po&&!e.altKey){let rx,ry,sxv,syv;
+        if(po.w!=null&&po.type){const b=aabb(po);rx=b.x0;ry=b.y0;sxv=[b.x0,b.x1,(b.x0+b.x1)/2];syv=[b.y0,b.y1,(b.y0+b.y1)/2];}
+        else{rx=po.x1;ry=po.y1;sxv=[po.x1,po.x2];syv=[po.y1,po.y2];}
+        ddx=sv(rx+dx)-rx;ddy=sv(ry+dy)-ry;
+        if(smartOn()){const tol=smartTol(),hx=snapAxis(sxv.map(v=>v+dx),drag.T.xs,tol),hy=snapAxis(syv.map(v=>v+dy),drag.T.ys,tol);
+          if(hx){ddx=dx+hx.d;guides.push({x:hx.t});}if(hy){ddy=dy+hy.d;guides.push({y:hy.t});}}}
       for(const [sid,o0] of drag.orig){const f=find(sid);if(!f)continue;const o=f.o;
         if(f.k==='item'){o.x=r2(o0.x+ddx);o.y=r2(o0.y+ddy);}else{o.x1=r2(o0.x1+ddx);o.y1=r2(o0.y1+ddy);o.x2=r2(o0.x2+ddx);o.y2=r2(o0.y2+ddy);}}
-      if(drag.orig.size===1&&po&&po.type&&libOf(po.type).wallSnap&&!e.altKey){const it=find(drag.primary).o;it.x=po.x+dx;it.y=po.y+dy;it.rot=po.rot;if(!wallSnapItem(it)){it.x=r2(po.x+ddx);it.y=r2(po.y+ddy);it.d=po.d;}}
+      if(drag.orig.size===1&&po&&po.type&&libOf(po.type).wallSnap&&!e.altKey){const it=find(drag.primary).o;it.x=po.x+dx;it.y=po.y+dy;it.rot=po.rot;if(wallSnapItem(it))guides=[];else{it.x=r2(po.x+ddx);it.y=r2(po.y+ddy);it.d=po.d;}}
       render();break;}
     case 'resize':{
       const f=find(drag.id);if(!f)return;const it=f.o,o0=drag.o0,L=libOf(it.type);
       const c=Math.cos(o0.rot*D2R),s=Math.sin(o0.rot*D2R),dx=p.x-o0.x,dy=p.y-o0.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;
       const sn=+P.settings.snap;const snapL=v=>e.altKey||!sn?Math.max(1,Math.round(v*4)/4):Math.max(sn,Math.round(v/sn)*sn);
       let w=o0.w,d=o0.d,sx=0,sy=0;const h=drag.h;
-      if(h==='e'){w=snapL(lx+o0.w/2);sx=(w-o0.w)/2;}
-      if(h==='w'){w=snapL(o0.w/2-lx);sx=-(w-o0.w)/2;}
-      if(h==='s'){d=snapL(ly+o0.d/2);sy=(d-o0.d)/2;}
-      if(h==='n'){d=snapL(o0.d/2-ly);sy=-(d-o0.d)/2;}
+      // smart: if the item is square to the grid, let the dragged edge line up with nearby walls/items
+      let SL=snapL,lxx=lx,lyy=ly;
+      if(smartOn()&&Math.abs(Math.sin(o0.rot*D2R*2))<.01){
+        const horiz=(h==='e'||h==='w'),ax=horiz?{x:c,y:s}:{x:-s,y:c},onX=Math.abs(ax.x)>.5,sg=onX?Math.sign(ax.x):Math.sign(ax.y);
+        const lp=horiz?lx:ly,worldV=(onX?o0.x:o0.y)+sg*lp,hit=snapAxis([worldV],onX?drag.T.xs:drag.T.ys,smartTol());
+        if(hit){const nl=(hit.t-(onX?o0.x:o0.y))*sg;if(horiz)lxx=nl;else lyy=nl;SL=v=>Math.max(.25,v);guides.push(onX?{x:hit.t}:{y:hit.t});}
+      }
+      if(h==='e'){w=SL(lxx+o0.w/2);sx=(w-o0.w)/2;}
+      if(h==='w'){w=SL(o0.w/2-lxx);sx=-(w-o0.w)/2;}
+      if(h==='s'){d=SL(lyy+o0.d/2);sy=(d-o0.d)/2;}
+      if(h==='n'){d=SL(o0.d/2-lyy);sy=-(d-o0.d)/2;}
       if(L.keep){d=w;sy=sx;}
       it.w=w;it.d=d;it.x=r2(o0.x+sx*c-sy*s);it.y=r2(o0.y+sx*s+sy*c);render();renderPanelLive();break;}
     case 'rotate':{
       const f=find(drag.id);if(!f)return;const it=f.o;const a=Math.atan2(p.y-it.y,p.x-it.x)/D2R+90;const st=e.shiftKey?1:15;
       it.rot=norm(Math.round(a/st)*st);render();renderPanelLive();break;}
     case 'endpt':{
-      const np=snapPt(p,{excl:drag.refs,from:drag.other,free:e.shiftKey});
+      const np=snapPt(p,{excl:drag.refs,from:drag.other,free:e.shiftKey,mode:drag.isWall?'wall':'item',exclIds:new Set(drag.refs.map(r=>r.w.id))});
       drag.refs.forEach(r=>{r.w['x'+r.e]=np.x;r.w['y'+r.e]=np.y;});render();renderPanelLive();break;}
   }
 });
@@ -947,7 +1028,7 @@ function endPointer(e){
   pts.delete(e.pointerId);
   if(pinch){if(pts.size<2){pinch=null;save();}return;}
   if(!drag)return;
-  const d=drag;drag=null;
+  const d=drag;drag=null;guides=[];
   switch(d.m){
     case 'pan':svg.style.cursor=tool==='pan'?'grab':(tool==='select'?'default':'crosshair');save();break;
     case 'marquee':{
@@ -1104,7 +1185,10 @@ function renderPanel(){
   }else if(objs.length>1){
     const items=objs.filter(f=>f.k==='item').map(f=>f.o),seats=items.reduce((s,i)=>s+(+i.seats||0),0);
     h+=`<h3>${objs.length} selected</h3><p class="note">${items.length} items · ${objs.filter(f=>f.k==='wall').length} walls${seats?` · ${seats} seats`:''}</p>`;
-    h+=`<div class="btnrow"><button data-a="rot90">Rotate 90°</button><button data-a="dup">Duplicate</button><button data-a="lock">Lock</button><button data-a="unlock">Unlock</button><button data-a="del" class="danger">Delete</button></div><p class="note">Drag any selected piece to move them together. Arrow keys nudge.</p>`;
+    h+=`<div class="btnrow"><button data-a="rot90">Rotate 90°</button><button data-a="dup">Duplicate</button><button data-a="lock">Lock</button><button data-a="unlock">Unlock</button><button data-a="del" class="danger">Delete</button></div>
+    <h4>Line them up</h4><div class="btnrow"><button data-a="al" title="Line up left edges">⇤ Left</button><button data-a="ach" title="Line up centers (left–right)">↔ Center</button><button data-a="ar" title="Line up right edges">Right ⇥</button><button data-a="at" title="Line up top edges">⤒ Top</button><button data-a="acv" title="Line up middles (up–down)">↕ Middle</button><button data-a="ab" title="Line up bottom edges">Bottom ⤓</button></div>
+    <div class="btnrow"><button data-a="dh" title="Even spacing left to right (3+ items)">Space evenly ↔</button><button data-a="dv" title="Even spacing top to bottom (3+ items)">Space evenly ↕</button><button data-a="pack" title="Slide them together so they touch, left-to-right or top-to-bottom">Butt together</button></div>
+    <p class="note">Lines up to the outermost piece (e.g. "Left" moves everything to the left-most edge). Drag any selected piece to move them together. Arrow keys nudge.</p>`;
   }else{
     const s=summary(plan);
     h+=`<h3>This plan</h3><label>Plan name<input data-pf="name" value="${esc(plan.name)}"></label>`;
@@ -1216,6 +1300,9 @@ panel.addEventListener('click',e=>{
     case 'after':afterDialog();break;
     case 'present':enterPresent();break;
     case 'lock':case 'unlock':pushUndo();objs.forEach(f=>{if(f.k!=='dim')f.o.locked=a==='lock';});commit();break;
+    case 'al':case 'ach':case 'ar':case 'at':case 'acv':case 'ab':alignSel(a);break;
+    case 'dh':case 'dv':distributeSel(a==='dh');break;
+    case 'pack':packSel();break;
     case 'shell':shellDialog();break;
     case 'bgup':case 'bgrep':$('#fileBg').click();break;
     case 'bgdel':pushUndo();bgCache[plan.id]=plan.bg.src;plan.bg=null;updateBG();if(tool==='bgmove'||tool==='calib')setTool('select');commit();break;
@@ -1504,6 +1591,7 @@ function helpDialog(){
   <p><b>Color-coding:</b> drop a <i>Room / area</i>, stretch it over a space and pick an area type (Lounge, Bar, Games, Back of house…). The plan panel shows a color key with square footage per type, and the PNG includes it.</p>
   <p><b>Curved bars:</b> drop a <i>Curved bar</i> or <i>Half-round bar</i>, then set its outer radius, counter depth and sweep — or just enter the span (end to end) and bulge you measured on site, and it works out the curve. It shows the outside/inside edge lengths and how many stools fit.</p>
   <p><b>Pool tables:</b> 7, 8 and 9 ft tables include a dashed cue-clearance box (58" cue on every side, adjustable). It turns red if it runs into a wall or furniture.</p>
+  <p><b>Lining things up:</b> with <b>Smart snap</b> on, anything you drag, drop or resize lines its edges and centers up with nearby walls (wall <i>faces</i>, so counters sit flush) and other pieces — a pink dashed line shows what it locked to. Walls you draw lock onto other walls' centerlines (for clean T-junctions). Select several pieces to get <i>Line them up</i>, <i>Space evenly</i> and <i>Butt together</i>. Hold <kbd>Alt</kbd> to drag freely. For exact spots, type <i>From left / From top</i> in the right panel.</p>
   <p><b>Working with Claude:</b> click <b>Export for Claude</b> → Copy, and paste it into a chat (plus the PNG if you like). Add your goals in <i>Project notes</i> and notes on any item or wall (“existing plumbing”, “can't move”). Claude can reply with a JSON layout — paste it into <b>Import</b> and it opens as a new tab.</p>
   <table>
    <tr><td><kbd>V</kbd> <kbd>H</kbd> <kbd>W</kbd> <kbd>B</kbd> <kbd>M</kbd> <kbd>T</kbd></td><td>Select · Pan · Walls · Room box · Measure · Text note</td></tr>
@@ -1521,8 +1609,9 @@ function helpDialog(){
 }
 
 /* ---------- footer settings ---------- */
-function syncFooter(){const s=P.settings;$('#snapSel').value=String(s.snap);$('#tGrid').checked=!!s.grid;$('#tLabels').checked=!!s.labels;$('#tLengths').checked=!!s.lengths;$('#tOverlap').checked=!!s.overlap;$('#wallT').value=fmt(s.wallT);$('#wallK').value=s.wallK;}
+function syncFooter(){const s=P.settings;$('#snapSel').value=String(s.snap);$('#tSmart').checked=s.smart!==0;$('#tGrid').checked=!!s.grid;$('#tLabels').checked=!!s.labels;$('#tLengths').checked=!!s.lengths;$('#tOverlap').checked=!!s.overlap;$('#wallT').value=fmt(s.wallT);$('#wallK').value=s.wallK;}
 $('#snapSel').onchange=e=>{P.settings.snap=+e.target.value;save();};
+$('#tSmart').onchange=e=>{P.settings.smart=e.target.checked?1:0;save();};
 $('#tGrid').onchange=e=>{P.settings.grid=e.target.checked?1:0;commit();};
 $('#tLabels').onchange=e=>{P.settings.labels=e.target.checked?1:0;commit();};
 $('#tLengths').onchange=e=>{P.settings.lengths=e.target.checked?1:0;commit();};
